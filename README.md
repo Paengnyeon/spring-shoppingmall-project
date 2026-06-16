@@ -15,8 +15,7 @@
 * Java
 * Spring Framework (MVC)
 * JSP / Servlet
-* MyBatis
-* Oracle Database
+* Maria Database
 * Apache Tomcat
 * HTML / CSS / JavaScript
   
