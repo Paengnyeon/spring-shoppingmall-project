@@ -1,109 +1,83 @@
-# Spring Project TeamB
+# Spring B | 가구 쇼핑몰
 
-![test](https://user-images.githubusercontent.com/84365905/139381112-ac3e0a00-97cc-40a6-8e65-65c11f9bce73.jpg)
+2021.09 ~ 2021.10 / 팀 프로젝트 / 회원가입과 로그인 화면 담당
 
-## 📌 프로젝트 소개
+[회원가입 화면](B/src/main/webapp/WEB-INF/views/join.jsp)에서 입력값을 검사하고 서버 응답에 따라 가입 결과를 표시했습니다. [로그인 화면](B/src/main/webapp/WEB-INF/views/login.jsp)과 세션을 이용한 인증 처리에도 참여했습니다.
 
-비대면 소비 증가와 간편 결제 서비스 확산에 따라,
-온라인으로 가구를 구매하는 트렌드를 반영하여 제작된 **온라인 가구 쇼핑몰 프로젝트**입니다.
+![로그인 화면](assets/img/me01.gif)
 
-사용자가 상품을 탐색하고 장바구니, 결제까지 이어지는 쇼핑 프로세스를 구현하였으며,
-관리자 페이지를 통해 주문 및 상품을 관리할 수 있도록 설계되었습니다.
+## 가입 요청과 화면 이동을 분리한 이유
 
-## 🛠 기술 스택
+가입 버튼을 누르자마자 양식이 제출되면, 서버가 아이디 중복을 알려 줘도 사용자가 같은 화면에서 값을 고치기 어렵습니다. 버튼을 `type="button"`으로 두고 `signUpValidation()`에서 입력값을 먼저 검사했습니다.
 
-* Java
-* Spring Framework (MVC)
-* JSP / Servlet
-* Maria Database
-* Apache Tomcat
-* HTML / CSS / JavaScript
-  
-<h2>🔍프로젝트 개요</h2>
+검사를 통과하면 jQuery로 폼 데이터를 묶어 `POST /join.do`로 보냅니다. [LoginController](B/src/main/java/com/B/controller/LoginController.java)에서 아이디를 확인한 뒤 반환한 값에 따라 화면을 나눴습니다.
 
-- 프로젝트 일정
-- 프로젝트 소개
-- Tech Stack
-- ERD
-- Tips
-  
-## 🤼‍♂️ 팀원 구성
+| 응답 | 화면 동작 |
+| --- | --- |
+| `1` 중복 | 가입 화면에 남아 아이디 입력란에 오류 표시 |
+| `0` 가입 완료 | 안내 메시지를 표시한 뒤 로그인 화면으로 이동 |
 
-* Team Leader : 이현아
-* Frontend : 강재하, 이윤지, 박진원
-* Backend : 정원우, 권오선
+현재 코드는 아이디 중복과 가입 완료만 구분합니다. 네트워크 오류로 응답을 받지 못했을 때 안내하는 처리는 이 Ajax 요청에 없습니다.
 
-## 🔧 주요 기능
+## 프로젝트 구성
 
-### 🧑 사용자 기능
+사용자는 가구를 검색하고 장바구니에 담아 주문할 수 있습니다. 관리자는 상품, 주문, 고객 정보와 접속 기록을 관리합니다.
 
-* 회원가입 및 로그인 (세션 기반 인증)
-* 상품 검색 및 상세 페이지 조회
-* 장바구니 및 결제 기능
-* 최근 본 상품 및 교환 신청 기능
+- 화면은 JSP, HTML, CSS, JavaScript, jQuery로 구현
+- 서버는 Java, Spring MVC, MyBatis, Tomcat 사용
+- 데이터베이스는 MariaDB 사용
 
-### 🛠 관리자 기능
+[서비스 코드](B/src/main/java/com/B/serivce/LoginServiceImpl.java) · [데이터 접근 코드](B/src/main/java/com/B/dao/LoginDAO.java) · [회원 쿼리](B/src/main/resources/mapper/Login_SQL.xml)
 
-* 주문 관리
-* 고객 관리
-* 상품 등록 및 관리
-* 사이트 로그 관리
- 
-<h3 id="b1">- 프로젝트 일정</h3>
-<img src="/assets/img/SpringB_개발일정.PNG"><br>
+<details>
+<summary>팀 구성과 개발 일정</summary>
 
-## 🖼 주요 화면
+- 팀장 / 이현아
+- 프론트엔드 / 강재하, 이윤지, 박진원
+- 백엔드 / 정원우, 권오선
 
-<h4>1. 로그인</h4>
-<img src="/assets/img/me01.gif"><br>
+![개발 일정](assets/img/SpringB_개발일정.PNG)
 
-<h4>2. 메인 > 장바구니 > 결제</h4>
-<img src="/assets/img/me02.gif"><br>
-<h4>3. 관리자 > 주문관리 > 고객관리 > 사이트관리(로그기록) > 상품관리(등록)</h4>
-<img src="/assets/img/me03.gif"><br>
-<h4>4. 최근 본 상품 > 교환신청</h4>
-<img src="/assets/img/me04.gif"><br>
-<h4>5. 재고별 상세페이지 표현 > 바로구매</h4>
-<img src="/assets/img/me05.gif"><br>
-<h4>6. 상품 검색</h4>
-<img src="/assets/img/Bg06.gif">
-<br><br>
-<h3 id="b3">🔧Tech Stack</h3>
+</details>
 
-<img src="/assets/img/img02.png">
-<br><br>
+<details>
+<summary>주문, 검색, 관리자 화면</summary>
 
-<h3 id="b4">✏️ERD</h3>
+![가구 쇼핑몰 첫 화면](https://user-images.githubusercontent.com/84365905/139381112-ac3e0a00-97cc-40a6-8e65-65c11f9bce73.jpg)
 
-<img src="/assets/img/SpringB ERD.png">
-<br><br>
+![메인에서 장바구니와 결제까지](assets/img/me02.gif)
+![주문, 고객, 접속 기록, 상품 관리](assets/img/me03.gif)
+![최근 본 상품과 교환 신청](assets/img/me04.gif)
+![재고별 상품 상세와 바로구매](assets/img/me05.gif)
+![상품 검색](assets/img/Bg06.gif)
 
+</details>
 
+<details>
+<summary>기술 구성과 데이터베이스 설계</summary>
 
+![기술 구성](assets/img/img02.png)
+![테이블 관계도](assets/img/SpringB%20ERD.png)
 
+</details>
 
-## 💡 참고 및 사용 기술
+<details>
+<summary>개발 당시 참고 자료</summary>
 
+기존에 쓰고 있던 DB를 다른 DB로 옮기는 방법
 
-- 기존에 쓰고 있던 DB를 다른 DB로 옮기는 방법
+![img](https://user-images.githubusercontent.com/84365905/139384362-4da8956c-4d1e-4535-b758-b69b54fb6a49.png)
 
-  ![img](https://user-images.githubusercontent.com/84365905/139384362-4da8956c-4d1e-4535-b758-b69b54fb6a49.png)
-
-
-
-- 채팅 위젯 tawk
+채팅 위젯 tawk
 
 ![image](https://user-images.githubusercontent.com/84365905/139384743-99ed6605-4d89-4f55-8e7c-127b13edab53.png)
 
-
-
-- 사진 클라우드 사이트 'Blogger'
+사진 클라우드 사이트 'Blogger'
 
 ![image](https://user-images.githubusercontent.com/84365905/139384984-ff743860-2f5f-48d0-9440-a534c24a65d9.png)
 
+컬러 조합 사이트
 
+![image](https://user-images.githubusercontent.com/84365905/139385655-71016def-5d07-4708-8e21-232adba39126.png)
 
-- 컬러 조합 사이트
-
-  ![image](https://user-images.githubusercontent.com/84365905/139385655-71016def-5d07-4708-8e21-232adba39126.png)
-
+</details>
