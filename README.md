@@ -1,33 +1,39 @@
 # Spring B | 가구 쇼핑몰
 
-2021.09 ~ 2021.10 / 팀 프로젝트 / 회원가입과 로그인 화면 담당
+**회원가입과 로그인 화면 개발** · 2021.09 ~ 2021.10 · 팀 프로젝트
 
-[회원가입 화면](B/src/main/webapp/WEB-INF/views/join.jsp)에서 입력값을 검사하고 서버 응답에 따라 가입 결과를 표시했습니다. [로그인 화면](B/src/main/webapp/WEB-INF/views/login.jsp)과 세션을 이용한 인증 처리에도 참여했습니다.
+[회원가입 입력 검사](B/src/main/webapp/WEB-INF/views/join.jsp#L180-L228) · [가입 결과 처리](B/src/main/webapp/WEB-INF/views/join.jsp#L231-L250) · [로그인 화면](B/src/main/webapp/WEB-INF/views/login.jsp#L33-L56)
+
+회원가입 마지막 단계에서 아이디가 중복되면 이미 입력한 주소와 연락처는 그대로 두고 아이디만 고칠 수 있게 했습니다. 가입이 끝나면 로그인 화면으로 이동합니다.
 
 ![로그인 화면](assets/img/me01.gif)
 
 ## 가입 요청과 화면 이동을 분리한 이유
 
-가입 버튼을 누르자마자 양식이 제출되면, 서버가 아이디 중복을 알려 줘도 사용자가 같은 화면에서 값을 고치기 어렵습니다. 버튼을 `type="button"`으로 두고 `signUpValidation()`에서 입력값을 먼저 검사했습니다.
+[회원가입 화면](B/src/main/webapp/WEB-INF/views/join.jsp)에서 빈칸이 있는지, 비밀번호를 두 번 같은 값으로 입력했는지 먼저 확인합니다. 아이디 중복 여부는 서버에서 확인해야 합니다. 이때 화면을 새로 열지 않도록 jQuery의 Ajax로 입력값을 보내고 [서버 응답](B/src/main/java/com/B/controller/LoginController.java#L100-L132)을 기다리게 했습니다.
 
-검사를 통과하면 jQuery로 폼 데이터를 묶어 `POST /join.do`로 보냅니다. [LoginController](B/src/main/java/com/B/controller/LoginController.java)에서 아이디를 확인한 뒤 반환한 값에 따라 화면을 나눴습니다.
+| 요청 | 응답 | 화면에서 처리한 일 |
+| --- | --- | --- |
+| 회원가입 | `1` 아이디 중복 | 입력값을 유지하고 아이디 옆에 중복 안내 표시 |
+| 회원가입 | `0` 가입 완료 | 완료 메시지를 띄운 뒤 로그인 화면으로 이동 |
+| 로그인 | `2` 인증 실패 | 로그인 화면에 남아 아이디와 비밀번호 확인 안내 |
+| 로그인 | `3` 인증 성공 | 쇼핑몰 메인 화면으로 이동 |
 
-| 응답 | 화면 동작 |
-| --- | --- |
-| `1` 중복 | 가입 화면에 남아 아이디 입력란에 오류 표시 |
-| `0` 가입 완료 | 안내 메시지를 표시한 뒤 로그인 화면으로 이동 |
+로그인에 성공하면 [서버](B/src/main/java/com/B/controller/LoginController.java#L47-L82)가 세션에 회원 정보를 저장합니다. [로그인 화면](B/src/main/webapp/WEB-INF/views/login.jsp)은 성공 응답을 받은 뒤에만 메인 화면으로 이동합니다.
 
-현재 코드는 아이디 중복과 가입 완료만 구분합니다. 네트워크 오류로 응답을 받지 못했을 때 안내하는 처리는 이 Ajax 요청에 없습니다.
+**통신 오류 처리**에는 한계가 있습니다. 가입 요청에 응답이 오지 않으면 별도 안내가 없습니다. 로그인할 때는 통신이 끊겨도 아이디나 비밀번호가 틀렸다는 메시지가 나옵니다.
 
 ## 프로젝트 구성
 
-사용자는 가구를 검색하고 장바구니에 담아 주문할 수 있습니다. 관리자는 상품, 주문, 고객 정보와 접속 기록을 관리합니다.
+회원가입과 로그인 화면은 JSP, HTML, CSS, JavaScript와 jQuery로 작성했습니다. 팀에서 함께 만든 쇼핑몰은 상품 검색, 장바구니, 주문과 결제를 지원합니다. 관리자는 상품, 주문, 회원과 접속 기록을 관리합니다.
 
-- 화면은 JSP, HTML, CSS, JavaScript, jQuery로 구현
-- 서버는 Java, Spring MVC, MyBatis, Tomcat 사용
-- 데이터베이스는 MariaDB 사용
+[회원 컨트롤러](B/src/main/java/com/B/controller/LoginController.java) · [서비스](B/src/main/java/com/B/serivce/LoginServiceImpl.java) · [데이터 접근](B/src/main/java/com/B/dao/LoginDAO.java) · [회원 쿼리](B/src/main/resources/mapper/Login_SQL.xml)
 
-[서비스 코드](B/src/main/java/com/B/serivce/LoginServiceImpl.java) · [데이터 접근 코드](B/src/main/java/com/B/dao/LoginDAO.java) · [회원 쿼리](B/src/main/resources/mapper/Login_SQL.xml)
+## 실행 환경
+
+[프로젝트 설정](B/pom.xml)은 Java 11, Maven, Spring MVC, MyBatis 기준입니다. MariaDB에 필요한 테이블을 만들고 DB 연결을 설정합니다. `B` 폴더를 Maven 웹 프로젝트로 불러와 Tomcat에 배포합니다. [첫 화면](B/src/main/webapp/WEB-INF/web.xml#L5-L7)은 `index.do`입니다.
+
+## 팀 자료
 
 <details>
 <summary>팀 구성과 개발 일정</summary>
